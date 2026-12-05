@@ -59,6 +59,17 @@ class BaseGeneralTabView:
               max_width=6)
         return start_row + 4
 
+    def _build_wandb(self, frame, controller, ui_state, start_row: int = 0) -> int:
+        field = partial(self.components.labeled_field, frame, ui_state)
+        field(start_row, self.components.switch, "wandb", "Wandb",
+              "Enables wandb export during training")
+
+        field(start_row + 1, self.components.entry, "wandb_project", "Wandb Project",
+              "The name of the Wandb project to write to.",
+              command=controller.on_always_on_tensorboard_toggle)
+
+        return start_row + 2
+
     def _build_validation(self, frame, controller, ui_state):
         field = partial(self.components.labeled_field, frame, ui_state)
         field(0, self.components.time_entry, "validate_after", "Validate after",
@@ -173,6 +184,7 @@ class GeneralTabView(BaseGeneralTabView, QWidget):
             ("Main", self._build_main),
             ("Debugging", self._build_debugging),
             ("Tensorboard", self._build_tensorboard),
+            ("Wandb", self._build_wandb),
         ):
             self.components.header_label(left, row, 0, title, top_spacing=8 if row else 0, colspan=2)
             row = builder(left, controller, ui_state, start_row=row + 1)
