@@ -29,6 +29,7 @@ dependencies = [
     "sympy==1.14.0",
     "safetensors==0.8.0",
     "tensorboard==2.21.0",
+    "wandb==0.31.3",
     "absl-py==2.5.1", # for tensorboard_main.py
 
     # diffusion models
