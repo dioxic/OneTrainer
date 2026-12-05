@@ -324,9 +324,9 @@ class GenericTrainer(BaseTrainer):
                                     train_progress.global_step
                                 )
                             if self.config.samples_to_wandb:
-                                # TODO
                                 wandb.log(
-                                    { f"sample{str(i)}": wandb.Image(pil_to_tensor(sampler_output.data),caption=sample_config.prompt)},
+                                    {f"sample{str(i)}": wandb.Image(pil_to_tensor(sampler_output.data),
+                                                                    caption=prompt_label)},
                                     train_progress.global_step
                                 )
                         self.callbacks.on_sample_default(sampler_output)
@@ -485,9 +485,8 @@ class GenericTrainer(BaseTrainer):
                 self.tensorboard.add_scalar(tag,
                                             total_loss / tag_counts[tag],
                                             train_progress.global_step)
-
                 if self.config.wandb:
-                    wandb.log({f"loss/validation_step/{mapping_seed_to_label[concept_seed]}": average_loss},
+                    wandb.log({tag: total_loss / tag_counts[tag]},
                               train_progress.global_step)
 
             if concept_task_counts:
@@ -496,13 +495,13 @@ class GenericTrainer(BaseTrainer):
                 total_average_loss = total_loss / total_count
 
                 if report_per_concept or len(concept_task_counts) > 1:
-                    self.tensorboard.add_scalar("loss/avg_val_loss" if report_per_concept else "loss/validation_step/total_average",
+                    tag = "loss/avg_val_loss" if report_per_concept else "loss/validation_step/total_average"
+                    self.tensorboard.add_scalar(tag,
                                                 total_average_loss,
                                                 train_progress.global_step)
-
-                if self.config.wandb:
-                    wandb.log({"loss/validation_step/total_average": total_average_loss},
-                              train_progress.global_step)
+                    if self.config.wandb:
+                        wandb.log({tag: total_average_loss},
+                                  train_progress.global_step)
 
                 self.__check_early_stopping(total_average_loss, train_progress)
 
