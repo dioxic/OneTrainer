@@ -87,7 +87,7 @@ class GenericTrainer(BaseTrainer):
             wandb.init(
                 # set the wandb project where this run will be logged
                 project=config.wandb_project,
-                name=config.save_filename_prefix + ("-cache" if config.only_cache else ""),
+                name=config.run_name + ("-cache" if config.only_cache else ""),
                 # track hyperparameters and run metadata
                 config={
                     "training_type": config.training_method.name,
@@ -756,7 +756,7 @@ class GenericTrainer(BaseTrainer):
 
             self.tensorboard.add_scalar("loss/train_step", loss_value, loss_step)
             if self.config.wandb:
-                wandb.log({"loss": loss_value}, train_progress.global_step)
+                wandb.log({"loss": loss_value}, loss_step)
 
             ema_loss = ema_loss or loss_value
             ema_loss_steps += 1
@@ -769,7 +769,7 @@ class GenericTrainer(BaseTrainer):
                 })
             self.tensorboard.add_scalar("smooth_loss/train_step", ema_loss, loss_step)
             if self.config.wandb:
-                wandb.log({"smoothed loss": ema_loss}, train_progress.global_step)
+                wandb.log({"smoothed loss": ema_loss}, loss_step)
 
         epochs = range(train_progress.epoch, self.config.epochs, 1)
 
