@@ -76,8 +76,7 @@ class BaseGeneralTabView:
               "Enables wandb export during training")
 
         field(start_row + 1, self.components.entry, "wandb_project", "Wandb Project",
-              "The name of the Wandb project to write to.",
-              command=controller.on_always_on_tensorboard_toggle)
+              "The name of the Wandb project to write to.")
 
         return start_row + 2
 
